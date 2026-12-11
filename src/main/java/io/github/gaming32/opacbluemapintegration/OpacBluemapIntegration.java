@@ -28,7 +28,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.quiltmc.qup.json.JsonReader;
 import org.quiltmc.qup.json.JsonWriter;
 import org.slf4j.Logger;
-import xaero.pac.common.claims.player.api.IPlayerClaimPosListAPI;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 
 import java.nio.file.Path;
@@ -188,11 +187,15 @@ public class OpacBluemapIntegration implements ModInitializer {
                 }
                 final String displayName = name;
                 playerClaimInfo.getStream().forEach(entry -> {
-                    final BlueMapWorld world = blueMap.getWorld(ResourceKey.create(Registries.DIMENSION, entry.getKey())).orElse(null);                    if (world == null) return;
+                    final BlueMapWorld world = blueMap.getWorld(
+                        ResourceKey.create(Registries.DIMENSION, Objects.requireNonNull(entry.getKey()))
+                    ).orElse(null);
+                    if (world == null) return;
                     final List<ShapeHolder> shapes = createShapes(
                         entry.getValue()
                             .getStream()
-                            .flatMap(IPlayerClaimPosListAPI::getStream)
+                            .filter(Objects::nonNull)
+                            .flatMap(posList -> posList.getStream())
                             .collect(Collectors.toSet())
                     );
                     world.getMaps().forEach(map -> {
